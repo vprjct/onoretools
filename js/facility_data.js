@@ -1,269 +1,122 @@
-// 施設データ
-function createFacility(id, name, costAmount, costType, size, agriculture, commerce, technology, description, category) {
-  return { id, name, cost: { type: costType, amount: costAmount }, size, effects: { agriculture, commerce, technology }, description, category };
+// 施設データ（一般施設）
+// 出典: 144期_一般施設 シート
+function createFacility(id, name, costAmount, costType, requiredTech, buildCondition, size, effectsText, buildLimit, description, category) {
+  return {
+    id,
+    name,
+    cost: { type: costType, amount: costAmount },
+    requiredTech,
+    buildCondition,
+    size,
+    effects: parseEffectsText(effectsText),
+    buildLimit,
+    description,
+    category
+  };
+}
+
+function parseEffectsText(text) {
+  const eff = {};
+  if (!text) return eff;
+  const map = {
+    "商業最大値": "commerceMax",
+    "農業最大値": "agricultureMax",
+    "城壁最大値": "wallMax",
+    "守備兵最大値": "defenseMax",
+    "米売買時の政治": "riceTradePolitics",
+    "商業": "commerce",
+    "農業": "agriculture",
+    "城壁": "wall",
+    "守備兵": "defense",
+  };
+  const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+  const tokens = text.split(/\s+/).filter(Boolean);
+  for (const token of tokens) {
+    for (const k of keys) {
+      if (token.startsWith(k)) {
+        const m = token.slice(k.length).match(/^([+-]\d+)/);
+        if (m) {
+          eff[map[k]] = parseInt(m[1], 10);
+          break;
+        }
+      }
+    }
+  }
+  return eff;
 }
 
 window.facilities = [
-  createFacility("barracks", "兵舎", 100000, "gold", 2, 0, 0, 0, "この施設がある都市に滞在すると訓練が自動的に行われ、毎月訓練度が20上がる。", "その他"),
-  createFacility("samuraiTown", "武家町", 50000, "gold", 1, 0, 100, 0, "歩兵系兵種の徴兵が可能になる。", "徴兵"),
-  createFacility("archeryDojo", "弓道場", 30000, "gold", 0, 0, 100, 0, "弓系兵種（弓兵）の徴兵が可能になる。", "徴兵"),
-  createFacility("gunTown", "鉄砲町", 80000, "gold", 1, 0, 200, 0, "弓系兵種（弓兵・鉄砲系）の徴兵が可能になる。", "徴兵"),
-  createFacility("ranch", "牧場", 50000, "gold", 1, 100, 0, 0, "騎兵系兵種の徴兵が可能になる。", "徴兵"),
-  createFacility("ninjaVillage", "忍の里", 100000, "rice", 0, 0, 0, 0, "忍者系兵種の徴兵が可能になる。", "徴兵"),
-  createFacility("grandShrine", "大社", 120000, "rice", 0, 100, 0, 0, "神道系の徴兵を可能にする。呪われた品物を売却することが出来る。", "徴兵"),
-  createFacility("templeTown", "寺町", 120000, "rice", 0, 100, 0, 0, "僧兵系の徴兵を可能にする。また、呪われたアイテムを売却することが出来る。", "徴兵"),
-  createFacility("monzenTown", "門前町", 200000, "rice", 1, 100, 100, 0, "寺町、大社の効果を併せ持つ。呪われたアイテムを売却することが出来る。", "徴兵"),
-  createFacility("artisanTown", "職人町", 80000, "gold", 1, 0, 200, 0, "武器や品物の購入にかかる更新時間が半分に短縮される。", "その他"),
-  createFacility("nanbanTown", "南蛮町", 200000, "gold", 1, 0, 500, 50, "南蛮由来の武器やアイテムが購入可能になり、南蛮系兵種の徴兵が可能になる。", "徴兵"),
-  createFacility("innTown", "宿場町", 50000, "rice", 0, 0, 200, 0, "都市の内政値を自動的に回復させる。効果を発揮すると都市兵糧が減り治安が低下する。", "収入"),
-  createFacility("shipyard", "造船所", 80000, "gold", 1, 0, 200, 0, "船兵種の徴兵を可能にする。", "徴兵"),
-  createFacility("ironworks", "鉄工所", 250000, "gold", 2, 0, 300, 100, "鉄砲町・職人町の効果を併せ持つ。武器や品物の購入にかかる更新時間が半分に短縮され、必要技術が免除される。", "徴兵"),
-  createFacility("navalPort", "軍港", 300000, "gold", 2, 0, 500, 100, "造船所と鉄工所の効果を併せ持つ。支配都市が10を超えると建設が可能になる。", "徴兵"),
-  createFacility("suburbanExpansion", "郊外拡張", 200000, "gold", -1, 0, 0, 0, "その都市の都市サイズを1拡張する。", "その他"),
-  createFacility("market", "市場", 40000, "gold", 3, 0, 300, 0, "都市資金への収入が1,7月の二度になる。", "収入"),
-  createFacility("merchantTown", "商人町", 120000, "gold", 2, 0, 800, 0, "都市資金への収入が1,7月の二度になる。市場がないと建設不可。", "収入"),
-  createFacility("rakuichiRakuza", "楽市楽座", 200000, "gold", 1, 0, 1200, 0, "都市資金への収入が1,7月の二度になる。商人町がないと建設不可。", "収入"),
-  createFacility("tradingPort", "貿易港", 300000, "gold", 1, 0, 1500, 0, "都市資金への収入が1,7月の二度になり、楽市楽座がないと建設不可。南蛮町の効果も併せ持つ。", "収入"),
-  createFacility("govMerchant", "御用商人", 100000, "gold", 1, 300, 300, 0, "農商+300。珍しい武器・アイテムが購入でき、米売買での取扱量が増える。（この施設がある都市のみ有効）", "収入"),
-  createFacility("teaRoom", "茶室", 50000, "gold", 0, 0, 100, 0, "珍しい茶器やアイテムが購入できるかも知れない。", "収入"),
-  createFacility("farmVillage", "農村", 40000, "rice", 2, 300, 0, 0, "都市兵糧への収入が1,7月の二度になる。", "収入"),
-  createFacility("newRiceSettlement", "新田集落", 80000, "rice", 1, 600, 0, 0, "都市兵糧への収入が1,7月の二度になる。荒地を開拓・干拓を進めて新しく設定された農業集落。", "収入"),
-  createFacility("rural", "田園", 100000, "rice", 0, 500, 0, 0, "農業値が増加する。", "収入"),
-  createFacility("mine", "鉱山", 100000, "gold", 1, 0, 2000, 0, "都市資金への収入が1,7月の二度になる。", "収入"),
-  createFacility("quarry", "採掘場", 100000, "gold", 3, 0, 0, 0, "鉱石を採掘する施設。採掘のコマンドが使用可能になる。", "その他"),
-  createFacility("fishingVillage", "漁村", 50000, "rice", 1, 300, 100, 0, "都市兵糧への収入が1,7月の二度になる。少し商業も上がる。", "収入"),
-  createFacility("fishingPort", "漁港", 100000, "rice", 1, 600, 100, 0, "都市兵糧への収入が1,7月の二度になる。漁を行うために必要な各種施設が用意された港。", "収入"),
-  createFacility("canal", "運河", 120000, "gold", 0, 1000, 1000, 0, "都市資金と兵糧の収入が1,7月の二度になる。", "収入"),
+  createFacility("barracks", "兵舎", 100000, "gold", 900, null, 2, null, null, "この施設がある都市に滞在すると訓練が自動的に行われ、毎月訓練度が20上がる。しかし最大値は超えない。", "その他"),
+  createFacility("samuraiTown", "武家町", 50000, "gold", 800, null, 1, "商業+100 商業最大値+100", null, "歩兵系兵種の徴兵が可能になる。", "徴兵"),
+  createFacility("archeryDojo", "弓道場", 20000, "gold", 800, null, 0, "農業+100 農業最大値+100", null, "弓系兵種（弓兵）の徴兵が可能になる。", "徴兵"),
+  createFacility("gunTown", "鉄砲町", 80000, "gold", 800, "必要施設:(弓道場 鉄砲町 職人町 鉄工所 軍港 独眼竜陣所 本願寺 阿弥陀堂 丞相府 仏敵討伐 市民球場)", 1, "商業+100 商業最大値+100", null, "弓系兵種（弓兵・鉄砲系）の徴兵が可能になる。", "徴兵"),
+  createFacility("ranch", "牧場", 50000, "gold", 800, null, 1, "農業+100 農業最大値+100", null, "騎兵系兵種の徴兵が可能になる。", "徴兵"),
+  createFacility("ninjaVillage", "忍の里", 100000, "rice", 800, null, 0, null, null, "忍者系兵種の徴兵が可能になる。謀略（流言・焼き討ち・扇動）を仕掛けやすく、防ぎやすい。", "徴兵"),
+  createFacility("grandShrine", "大社", 120000, "rice", 800, null, 0, "商業+100 商業最大値+100", null, "神道系の徴兵を可能にする。呪われた品物を売却することが出来る。都市復興の効果が少し上昇する。", "徴兵"),
+  createFacility("templeTown", "寺町", 120000, "rice", 800, null, 0, "農業+100 農業最大値+100", null, "僧兵系の徴兵を可能にする。また、呪われたアイテムを売却することが出来る。都市復興の効果が少し上昇する。", "徴兵"),
+  createFacility("monzenTown", "門前町", 200000, "rice", 800, null, 1, "商業+100 農業+100 商業最大値+100 農業最大値+100", null, "寺町、大社の効果を併せ持つ。呪われたアイテムを売却することが出来る。都市復興の効果が少し上昇する。", "徴兵"),
+  createFacility("artisanTown", "職人町", 80000, "gold", 800, null, 1, "商業+100 商業最大値+100", null, "武器や品物の購入にかかる更新時間が半分に短縮される。弓系兵種（弓兵）の徴兵が可能になる。", "その他"),
+  createFacility("nanbanTown", "南蛮町", 200000, "gold", 800, "文明:(本願寺家以外)", 1, "商業+300 商業最大値+300", null, "南蛮由来の武器やアイテムが購入可能になり、南蛮系兵種の徴兵が可能になる。", "徴兵"),
+  createFacility("innTown", "宿場町", 50000, "rice", 800, null, 0, "商業+200 商業最大値+200", null, "都市の内政値を自動的に回復させる。効果を発揮すると都市兵糧が減り治安が低下する。", "収入"),
+  createFacility("shipyard", "造船所", 80000, "gold", 800, null, 1, "商業+200 商業最大値+200", null, "船兵種の徴兵を可能にする。", "徴兵"),
+  createFacility("ironworks", "鉄工所", 250000, "gold", 1000, "必要施設:(鉄砲町 職人町 鉄工所 独眼竜陣所 本願寺 阿弥陀堂 丞相府 仏敵討伐)", 2, "商業+300 商業最大値+300", null, "鉄砲町・職人町の効果を併せ持つ。武器や品物の購入にかかる更新時間が半分に短縮され、必要技術が免除される。（要：鉄砲or職人）", "徴兵"),
+  createFacility("navalPort", "軍港", 300000, "gold", 1000, "必要施設:(造船所 軍港)&(鉄工所 軍港 独眼竜陣所 阿弥陀堂)   領土数:(現在10以上)", 2, "商業+500 商業最大値+500", "1件/国内   3件/全国", "造船所と鉄工所の効果を併せ持つ。支配都市が10を超えると建設が可能になる。", "徴兵"),
+  createFacility("suburbanExpansion", "郊外拡張", 200000, "gold", 900, null, -1, null, null, "その都市の都市サイズを1拡張する。", "その他"),
+  createFacility("market", "市場", 40000, "gold", 900, null, 3, "商業+300 商業最大値+300", null, "都市資金への収入が1,7月の二度になる。", "収入"),
+  createFacility("merchantTown", "商人町", 120000, "gold", 900, "必要施設:(市場)   併設不可:(楽市楽座)", 2, "商業+800 商業最大値+800", null, "都市資金への収入が1,7月の二度になる。市場がないと建設不可。", "収入"),
+  createFacility("rakuichiRakuza", "楽市楽座", 200000, "gold", 900, "必要施設:(商人町)   併設不可:(座)", 1, "商業+1200 商業最大値+1200 米売買時の政治+10", "5件/国内   15件/全国", "都市資金への収入が1,7月の二度になる。商人町がないと建設不可。米売買での取扱量が少し増える。", "収入"),
+  createFacility("govMerchant", "御用商人", 100000, "gold", 800, "併設不可:(ピラミッド)   領土数:(最大3以上)", 1, "商業+300 農業+300 商業最大値+300 農業最大値+300 米売買時の政治+20", "1件/国内   7件/全国", "農商+300。珍しい武器・アイテムが購入でき、米売買での取扱量が増える。", "収入"),
+  createFacility("teaRoom", "茶室", 50000, "gold", 1000, null, 0, "商業+100 商業最大値+100", "1件/国内   5件/全国", "珍しい茶器やアイテムが購入できるかも知れない。", "収入"),
+  createFacility("farmVillage", "農村", 40000, "rice", 800, null, 2, "農業+300 農業最大値+300", null, "都市兵糧への収入が1,7月の二度になる。", "収入"),
+  createFacility("newRiceSettlement", "新田集落", 80000, "rice", 800, "必要施設:(農村 一領具足領田 軍屯所)", 1, "農業+600 農業最大値+600", null, "都市兵糧への収入が1,7月の二度になる。荒地を開拓・干拓を進めて新しく設定された農業集落。（要・農村機能）", "収入"),
+  createFacility("rural", "田園", 100000, "rice", 800, null, 0, "農業+500 農業最大値+500", null, "農業値が増加する。", "収入"),
+  createFacility("mine", "鉱山", 100000, "gold", 900, "必要施設:(鉱脈)", 1, "商業+1500 商業最大値+1500", null, "都市資金への収入が1,7月の二度になる。（要・鉱脈）", "収入"),
+  createFacility("quarry", "採掘場", 100000, "gold", 300, null, 3, null, null, "鉱石を採掘する施設。採掘のコマンドが使用可能になる。", "その他"),
+  createFacility("fishingVillage", "漁村", 50000, "rice", 800, null, 1, "商業+100 農業+300 商業最大値+100 農業最大値+300", null, "都市兵糧への収入が1,7月の二度になる。少し商業も上がる。", "収入"),
+  createFacility("fishingPort", "漁港", 100000, "rice", 900, "必要施設:(漁村)", 1, "商業+100 農業+600 商業最大値+100 農業最大値+600", null, "都市兵糧への収入が1,7月の二度になる。漁を行うために必要な各種施設が用意された港。", "収入"),
+  createFacility("tradingPort", "貿易港", 120000, "gold", 800, "文明:(本願寺家以外)", 2, "商業+1500 商業最大値+1500", null, "都市資金への収入が1,7月の二度になり、南蛮町の効果も併せ持つ。", "収入"),
+  createFacility("canal", "運河", 120000, "gold", 900, null, 0, "商業+1000 農業+1000 商業最大値+1000 農業最大値+1000", null, "都市資金と兵糧の収入が1,7月の二度になる。", "収入"),
+  createFacility("dorui", "土塁", 0, "gold", 1000, null, 0, "城壁+100 城壁最大値+100 守備兵最大値+2000 守備兵+2000", "建設不可", "要塞都市の初期施設。城壁強度+100、守備兵+2,000。18年経過すると石垣に進化する。攻城戦により城壁強度が低下するのを1/3に軽減する。", "その他"),
+  createFacility("ishigaki", "石垣", 0, "gold", 1000, null, 0, "城壁+150 城壁最大値+150 守備兵最大値+3000 守備兵+3000", "建設不可", "要塞都市の中期施設。城壁強度+150、守備兵+3,000。36年経過すると城塞に進化する。攻城戦により城壁強度が低下するのを1/3に軽減する。謀略（流言・焼き討ち・扇動）を防ぎやすい。", "その他"),
+  createFacility("jousai", "城塞", 0, "gold", 1000, null, 0, "城壁+200 城壁最大値+200 守備兵最大値+5000 守備兵+5000", "建設不可", "要塞都市の最終施設。城壁強度+200、守備兵+5,000。攻城戦により城壁強度が低下するのを1/3に軽減する。謀略（流言・焼き討ち・扇動）を防ぎやすい。", "その他"),
+  createFacility("tetsujoumon", "鉄城門", 80000, "gold", 1000, null, 0, "城壁+200 城壁最大値+200", null, "鉄板で補強された城門。「てつもん」ではなく「くろがねもん」と読む。城壁強度+200。攻城戦により城壁強度が低下するのを1/3に軽減する。謀略（流言・焼き討ち・扇動）を防ぎやすい。", "その他"),
+  createFacility("yagura", "櫓（やぐら）", 100000, "gold", 1000, null, 0, "守備兵最大値+3000 守備兵+3000", null, "防御のため建てられた建築物。城守備兵+3,000。", "その他"),
+  createFacility("za", "座", 0, "gold", 0, null, 0, "商業+100 商業最大値+100", "建設不可", "職人や商人による同業者組合。寺社や権力の保護下で特権を持ったが、経済の発展に伴って衰退した。", "収入"),
+  createFacility("ayashiiIriguchi", "怪しい入口", 100000, "gold", 0, null, 0, null, "建設不可", "ダンジョンが建設可能になる。", "その他"),
+  createFacility("dungeon", "ダンジョン", 100000, "gold", 0, "必要施設:(怪しい入口)", 3, null, "建設不可", "探索すると何かが手に入る施設。失敗すると寿命が減る。（要・怪しい入口）", "その他"),
+  createFacility("umaboiSaku", "馬防柵", 200000, "gold", 900, "文明:(織田家)", 0, null, "建設不可", "馬防柵を設置して馬の進軍を阻む。騎兵の特殊アタックをランダムで一回封印できるが、建設可能都市が限られる。", "その他"),
 
-createFacility("nanbanBarracks", "南蛮兵舎", 120000, "gold", 2, 0, 500, 0, "織田家の固有施設。兵舎と南蛮町の機能を併せ持つ。", "固有"),
-
-createFacility("koshuMilitary", "甲州流軍学所", 100000, "rice", 0, 200, 0, 0, "武田家の固有施設。牧場・忍びの機能を併せ持つ。", "固有"),
-
-createFacility("echigoMilitary", "越後流軍学所", 120000, "gold", 0, 200, 0, 0, "上杉家の固有施設。牧場・門前町の機能を併せ持つ。", "固有"),
-
-createFacility("gouju", "郷中", 120000, "gold", 2, 0, 200, 0, "島津家の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
-
-createFacility("bukeResidence", "武家屋敷", 120000, "gold", 2, 0, 200, 0, "徳川家の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
-
-createFacility("dokuganryuJinsho", "独眼竜陣所", 300000, "gold", 2, 0, 300, 0, "伊達家の固有施設。兵舎と鉄工所の機能を併せ持つ。（要：鉄砲or職人）", "固有"),
-
-createFacility("cathedral", "大聖堂", 200000, "gold", 1, 0, 500, 0, "大友家の固有施設。南蛮町・門前町の機能を併せ持つ。", "固有"),
-
-createFacility("souGamae", "総構え", 120000, "gold", 1, 600, 0, 0, "北条家の固有施設。兵舎・忍びの里・石垣の機能を併せ持つ。", "固有"),
-
-createFacility("matsushitaJuku", "松下村塾", 120000, "gold", 2, 0, 200, 0, "毛利家の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
-
-createFacility("honganji", "本願寺", 100000, "rice", 1, 500, 500, 0, "本願寺家の固有施設。鉄砲町・門前町の機能を併せ持つ。お布施がたくさん集まるので農商+500。", "固有"),
-
-createFacility("amidadou", "阿弥陀堂", 100000, "gold", 1, 500, 500, 0, "本願寺家の固有施設。本願寺の機能を持ちオリジナル兵種が徴兵可能になる。（国宝に阿弥陀仏が必要）各国1つ、かつMAPで3つしか建立できない。", "固有"),
-
-createFacility("ryouden", "一領具足領田", 100000, "rice", 1, 300, 0, 0, "長宗我部家の固有施設。兵舎と武家・農村の機能を併せ持つ。", "固有"),
-
-createFacility("kugeMachi", "公家町", 120000, "gold", 2, 0, 200, 0, "今川家の固有施設。兵舎・武家の機能を併せ持つ。", "固有"),
-
-createFacility("guntansho", "軍屯所", 100000, "rice", 2, 300, 0, 0, "曹家の固有施設。兵舎・武家・農村の機能を併せ持つ。", "固有"),
-
-createFacility("doujakudai", "銅雀台", 300000, "gold", 0, 1000, 1000, 0, "曹家の象徴施設。銅雀を国宝にすると建設が可能になる。曹家の権力と文化の象徴。農商+1000。", "固有"),
-
-createFacility("ryousoufu", "丞相府", 1000000, "gold", 2, 300, 0, 0, "曹家の固有施設。玉璽を国宝にすると建設が可能になる。兵舎・武家・鉄砲町、牧場の機能を併せ持つ。", "固有"),
-
-createFacility("floatingCastle", "浮遊城", 120000, "gold", 2, 0, 200, 0, "幻想戦記文明の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
-
-createFacility("lordMansion", "領主館", 120000, "gold", 2, 0, 200, 0, "nika文明の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
-
-createFacility("pyramid", "ピラミッド", 1000000, "rice", 1, 1000, 1000, 0, "全国に一つしか建設できない特殊施設。農商+1000。米売買での取扱量が増える。（この施設がある都市のみ有効）", "固有"),
-
-createFacility("earthReligion", "地球教本部", 120000, "gold", 0, 1000, 1000, 0, "地球の固有施設。宿場町と経済コロニーの効果を持つ。怪しいネットワークで資金・兵糧が集まる。", "固有"),
-
-createFacility("fezzan", "フェザーン自治領", 1000000, "rice", 0, 1000, 2000, 0, "都市資金・兵糧への収入が1,7月の二度になる。商業+2,000、農業+1,000。米売買での取扱量が増える。（この施設がある都市のみ有効）", "固有"),
-
-createFacility("newMukyuu", "新無憂宮", 0, "rice", 0, 0, 200, 0, "銀河帝国の首都星オーディンにあるゴールデンバウム王朝の皇宮。開祖ルドルフ大帝の「自分の足で歩けぬ者に人類の支配者たる資格無し」という信念の元、エスカレーターやエレベーター、自動ドアのようなものは一切存在しないダイエット向きの王宮。", "固有"),
-
-createFacility("marchRabbit", "三月兎亭", 0, "rice", 0, 0, 200, 0, "読みは「マーチ・ラビット」。自由惑星同盟の首都ハイネセンにあるレストラン。店名の由来は「不思議の国のアリス」の登場キャラクターからと思われる。", "固有")
-];
-
-const uniqueFacilities = [
-
-{
-  id: "nanban_barracks",
-  name: "南蛮兵舎",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 2,
-  effects: { agriculture: 0, commerce: 500 },
-  description: "織田家の固有施設。兵舎と南蛮町の機能を併せ持つ。"
-},
-
-{
-  id: "koshu_military",
-  name: "甲州流軍学所",
-  category: "unique",
-  cost: { type: "rice", amount: 100000 },
-  size: 0,
-  effects: { agriculture: 200, commerce: 0 },
-  description: "武田家の固有施設。"
-},
-
-{
-  id: "echigo_military",
-  name: "越後流軍学所",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 0,
-  effects: { agriculture: 200, commerce: 0 },
-  description: "上杉家の固有施設。"
-},
-
-{
-  id: "gouju",
-  name: "郷中",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 2,
-  effects: { agriculture: 0, commerce: 200 },
-  description: "島津家の固有施設。"
-},
-
-{
-  id: "buke_residence",
-  name: "武家屋敷",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 2,
-  effects: { agriculture: 0, commerce: 200 },
-  description: "徳川家の固有施設。"
-},
-
-{
-  id: "dokuganryu",
-  name: "独眼竜陣所",
-  category: "unique",
-  cost: { type: "gold", amount: 300000 },
-  size: 2,
-  effects: { agriculture: 0, commerce: 300 },
-  description: "伊達家の固有施設。"
-},
-
-{
-  id: "cathedral",
-  name: "大聖堂",
-  category: "unique",
-  cost: { type: "gold", amount: 200000 },
-  size: 1,
-  effects: { agriculture: 0, commerce: 500 },
-  description: "大友家の固有施設。"
-},
-
-{
-  id: "sou_gamae",
-  name: "総構え",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 1,
-  effects: { agriculture: 600, commerce: 0 },
-  description: "北条家の固有施設。"
-},
-
-{
-  id: "matsushita",
-  name: "松下村塾",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 2,
-  effects: { agriculture: 0, commerce: 200 },
-  description: "毛利家の固有施設。"
-},
-
-{
-  id: "honganji",
-  name: "本願寺",
-  category: "unique",
-  cost: { type: "rice", amount: 100000 },
-  size: 1,
-  effects: { agriculture: 500, commerce: 500 },
-  description: "本願寺家の固有施設。"
-},
-
-{
-  id: "amidadou",
-  name: "阿弥陀堂",
-  category: "unique",
-  cost: { type: "gold", amount: 100000 },
-  size: 1,
-  effects: { agriculture: 500, commerce: 500 },
-  description: "本願寺家の固有施設。"
-},
-
-{
-  id: "ryouden",
-  name: "一領具足領田",
-  category: "unique",
-  cost: { type: "rice", amount: 100000 },
-  size: 1,
-  effects: { agriculture: 300, commerce: 0 },
-  description: "長宗我部家の固有施設。"
-},
-
-{
-  id: "kujyou_machi",
-  name: "公家町",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 2,
-  effects: { agriculture: 0, commerce: 200 },
-  description: "今川家の固有施設。"
-},
-
-{
-  id: "guntan",
-  name: "軍屯所",
-  category: "unique",
-  cost: { type: "rice", amount: 100000 },
-  size: 2,
-  effects: { agriculture: 300, commerce: 0 },
-  description: "曹家の固有施設。"
-},
-
-{
-  id: "doujakudai",
-  name: "銅雀台",
-  category: "unique",
-  cost: { type: "gold", amount: 300000 },
-  size: 0,
-  effects: { agriculture: 1000, commerce: 1000 },
-  description: "曹家の象徴施設。"
-},
-
-{
-  id: "pyramid",
-  name: "ピラミッド",
-  category: "unique",
-  cost: { type: "rice", amount: 1000000 },
-  size: 1,
-  effects: { agriculture: 1000, commerce: 1000 },
-  description: "全国に一つの特殊施設。"
-},
-
-{
-  id: "earth_religion",
-  name: "地球教本部",
-  category: "unique",
-  cost: { type: "gold", amount: 120000 },
-  size: 0,
-  effects: { agriculture: 1000, commerce: 1000 },
-  description: "地球の固有施設。"
-},
-
-{
-  id: "fezzan",
-  name: "フェザーン自治領",
-  category: "unique",
-  cost: { type: "rice", amount: 1000000 },
-  size: 0,
-  effects: { agriculture: 1000, commerce: 2000 },
-  description: "商業+2000 農業+1000。"
-}
-
+  // 固有施設（出典: 144期_固有施設 シート）
+  createFacility("nanbanBarracks", "南蛮兵舎", 120000, "gold", 900, "文明:(織田家)", 2, "商業+500 商業最大値+500", null, "織田家の固有施設。兵舎と南蛮町の機能を併せ持つ。", "固有"),
+  createFacility("koshuMilitary", "甲州流軍学所", 100000, "rice", 900, "文明:(武田家)", 0, "農業+200 農業最大値+200", null, "武田家の固有施設。牧場・忍びの機能を併せ持つ。", "固有"),
+  createFacility("echigoMilitary", "越後流軍学所", 120000, "gold", 900, "文明:(上杉家)", 0, "農業+200 農業最大値+200", null, "上杉家の固有施設。牧場・門前町の機能を併せ持つ。", "固有"),
+  createFacility("gouju", "郷中", 120000, "gold", 900, "文明:(島津家)", 2, "商業+200 商業最大値+200", null, "島津家の固有施設。兵舎と武家町の機能を併せ持つ。謀略を防ぎやすい。（方言きつすぎ）", "固有"),
+  createFacility("bukeResidence", "武家屋敷", 120000, "gold", 900, "文明:(徳川家)", 2, "商業+200 商業最大値+200", null, "徳川家の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
+  createFacility("dokuganryuJinsho", "独眼竜陣所", 300000, "gold", 900, "必要施設:(鉄砲町 職人町 鉄工所 独眼竜陣所 本願寺 阿弥陀堂 丞相府 仏敵討伐)   文明:(伊達家)", 2, "商業+300 商業最大値+300", null, "伊達家の固有施設。兵舎と鉄工所の機能を併せ持つ。（要：鉄砲or職人）", "固有"),
+  createFacility("cathedral", "大聖堂", 200000, "gold", 900, "文明:(大友家)", 1, "商業+500 商業最大値+500", null, "大友家の固有施設。南蛮町・門前町の機能を併せ持つ。", "固有"),
+  createFacility("souGamae", "総構え", 120000, "gold", 900, "文明:(北条家)", 1, "農業+600 農業最大値+600 城壁+200 城壁最大値+200 守備兵最大値+2000 守備兵+2000", null, "北条家の固有施設。兵舎・忍びの里の機能を併せ持つ。", "固有"),
+  createFacility("matsushitaJuku", "松下村塾", 120000, "gold", 900, "文明:(毛利家)", 2, "商業+200 商業最大値+200", null, "毛利家の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
+  createFacility("honganji", "本願寺", 100000, "rice", 900, "文明:(本願寺家)", 1, "商業+500 農業+500 商業最大値+500 農業最大値+500", null, "本願寺家の固有施設。鉄砲町・門前町の機能を併せ持ち、オリジナル兵種が徴兵可能になる。お布施がたくさん集まるので農商+500。", "固有"),
+  createFacility("amidadou", "阿弥陀堂", 100000, "gold", 900, "必要施設:(本願寺 阿弥陀堂 仏敵討伐)", 1, null, "建設不可", "本願寺家で国宝に阿弥陀仏をセットすると、宗教都市のデフォルト施設（門前町）が進化する。門前町と鉄工所の効果を併せ持つが、内政ブーストは無い。", "固有"),
+  createFacility("ryouden", "一領具足領田", 100000, "rice", 900, "文明:(長宗我部家)", 2, "農業+300 農業最大値+300", null, "長宗我部家の固有施設。兵舎と武家・農村の機能を併せ持つ。", "固有"),
+  createFacility("kugeMachi", "公家町", 120000, "gold", 900, "文明:(今川家)", 2, "商業+200 商業最大値+200", null, "今川家の固有施設。兵舎・武家の機能を併せ持つ。", "固有"),
+  createFacility("guntonsho", "軍屯所", 100000, "rice", 900, "文明:(曹家)", 2, "農業+300 農業最大値+300", null, "曹家の固有施設。兵舎・武家・農村の機能を併せ持つ。", "固有"),
+  createFacility("doujakudai", "銅雀台", 300000, "gold", 900, "文明:(曹家)", 0, "商業+1000 農業+1000 商業最大値+1000 農業最大値+1000", "1件/国内   3件/全国", "曹家の固有施設。銅雀を国宝にすると建設が可能になる。曹家の権力と文化の象徴。農商+1000。", "固有"),
+  createFacility("joushoufu", "丞相府", 1000000, "gold", 900, "必要施設:(軍屯所 丞相府)   文明:(曹家)", 2, "農業+300 農業最大値+300", "1件/国内   1件/全国", "曹家の固有施設。玉璽を国宝にすると建設が可能になる。兵舎・武家・鉄砲町、牧場の機能を併せ持つ。", "固有"),
+  createFacility("floatingCastle", "浮遊城", 120000, "gold", 900, "文明:(幻想戦記)", 2, "商業+200 商業最大値+200", null, "幻想戦記文明の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
+  createFacility("lordMansion", "領主館", 120000, "gold", 900, "文明:(nika)", 2, "商業+200 商業最大値+200", null, "nika文明の固有施設。兵舎と武家町の機能を併せ持つ。", "固有"),
+  createFacility("kiyosuAlliance", "清州同盟", 300000, "gold", 900, "必要施設:(南蛮兵舎 清州同盟)&(武家屋敷 清州同盟 公武合体)", 2, null, "3件/国内   3件/全国", "南蛮兵舎と武家屋敷が同じ都市に存在すると建設可能になる特殊施設。双方の機能を併せ持つ。", "固有"),
+  createFacility("sacchouAlliance", "薩長同盟", 300000, "gold", 900, "必要施設:(郷中 薩長同盟 公武合体)&(松下村塾 薩長同盟)   併設不可:(公武合体)", 2, null, "3件/国内   3件/全国", "郷中と松下村塾が同じ都市に存在すると建設可能になる特殊施設。双方の機能を併せ持つ。", "固有"),
+  createFacility("koubuGattai", "公武合体", 300000, "gold", 900, "必要施設:(郷中 薩長同盟 公武合体)&(武家屋敷 清州同盟 公武合体)   併設不可:(薩長同盟)", 2, null, "3件/国内   3件/全国", "郷中と武家屋敷が同じ都市に存在すると建設可能になる特殊施設。双方の機能を併せ持つ。（薩長同盟の存在する都市では建設不可）", "固有"),
+  createFacility("butsutekiToubatsu", "仏敵討伐", 300000, "gold", 900, "必要施設:(本願寺 阿弥陀堂 仏敵討伐)&(甲州流軍学所 仏敵討伐)   文明:(織田家以外 大友家以外)", 1, null, "3件/国内   3件/全国", "甲州流軍学所と本願寺が同じ都市に存在すると建設可能になる特殊施設。双方の機能を併せ持つ。", "固有"),
+  createFacility("eiyuuJojishi", "英雄叙事詩", 300000, "gold", 900, "必要施設:(浮遊城 英雄叙事詩)&(領主館 英雄叙事詩)", 2, null, "3件/国内   3件/全国", "浮遊城と領主館が同じ都市に存在すると建設可能になる特殊施設。双方の機能を併せ持つ。", "固有"),
+  createFacility("pyramid", "ピラミッド", 1000000, "rice", 900, null, 5, "商業+1000 農業+1000 商業最大値+1000 農業最大値+1000 米売買時の政治+30", "1件/国内   1件/全国", "全国に一つしか建設できない特殊施設。農商+1000。米売買での取扱量が増える。", "固有"),
+  createFacility("itsukushimaShrine", "厳島神社", 0, "rice", 800, null, 0, "商業+200 農業+200 商業最大値+200 農業最大値+200", "建設不可", "16世紀に創建された、全国に約500社ある厳島神社の総本社。世界遺産。門前町と牧場の効果を併せ持つ。", "固有"),
+  createFacility("chokkatsuchi", "直轄地", 0, "gold", 1000, null, 0, null, "建設不可", "大名や領主が直接支配して収益も自由に使える土地。設計図を国宝にセットすると任意の施設に建て変わる。", "固有"),
+  createFacility("shiminKyuujou", "市民球場", 20000, "gold", 1000, null, 0, "農業+100 農業最大値+100", "建設不可", "広島東洋カープの前本拠地。立地が良かったし、立地が良かった。弓道場の機能を持つ。", "固有"),
+  createFacility("tarubokin", "樽募金", 20000, "gold", 900, "必要施設:(市民球場 マツダスタジアム)", -1, "商業+50 商業最大値+50", null, "広島カープ本拠地の固有施設。運が良いと黒田が戻ってくるけど、マエケンは戻ってこない。強いて言えば新井が悪い。", "固有"),
+  createFacility("matsudaStadium", "マツダスタジアム", 120000, "gold", 1000, null, 0, "商業+300 農業+300 商業最大値+300 農業最大値+300", "建設不可", "広島東洋カープの現本拠地。正式名称は『広島市民球場』だが略称マツダスタジアム。飯が美味いらしい。兵舎と南蛮町の機能を併せ持つ。", "固有"),
+  createFacility("asaZoo", "安佐動物公園", 50000, "gold", 800, null, 0, "農業+100 農業最大値+100", "建設不可", "大人の年パス1,560円で超お得。牧場の機能を持ち、品物の購入にかかる更新時間が半分に短縮される。", "固有")
 ];
 
 // 都市
