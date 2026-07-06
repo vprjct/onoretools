@@ -267,78 +267,114 @@ const uniqueFacilities = [
 ];
 
 // 都市
+// forbiddenFacilities / initialFacilities はスプレッドシート
+// (施設定義表: ○=建設可, ◎=初期配置/専用, 空欄=建設不可) から生成
+// agriculture / commerce / wallMax / defenseMax / facilitySpace / description は
+// 「144期_都市データ」シートより反映
 window.cities = [
   {
-    id: "capitalPlanet",
-    name: "首都惑星",
-    agriculture: 1200,
-    commerce: 2000,
-    facilitySpace: 7,
-    forbiddenFacilities: ["造船所", "軍港","採掘場","漁村","漁港","運河","地球教本部","イゼルローン要塞","フェザーン自治領","硬X線ビーム砲"]
-  },
-  {
-    id: "newPlanet",
-    name: "新興惑星",
-    agriculture: 900,
-    commerce: 900,
-    facilitySpace: 6,
-    forbiddenFacilities: ["造船所", "軍港","採掘場","漁村","漁港","運河","地球教本部","イゼルローン要塞","フェザーン自治領","硬X線ビーム砲","アルテミスの首飾り","新無憂宮","三月兎亭"]
-  },
-  {
-    id: "agriPlanet",
-    name: "農業惑星",
-    agriculture: 1300,
-    commerce: 1000,
-    facilitySpace: 5,
-    initialFacilities: ["牧場"],
-    forbiddenFacilities: ["造船所", "軍港","採掘場","漁村","漁港","運河","地球教本部","イゼルローン要塞","フェザーン自治領","硬X線ビーム砲","アルテミスの首飾り","新無憂宮","三月兎亭"]
-  },
-  {
-    id: "industrialPlanet",
-    name: "工業惑星",
+    id: "metropolis",
+    name: "大都市",
     agriculture: 1000,
     commerce: 1300,
+    wallMax: 1000,
+    defenseMax: 12000,
     facilitySpace: 6,
-    forbiddenFacilities: ["造船所", "軍港","採掘場","漁村","漁港","運河","地球教本部","イゼルローン要塞","フェザーン自治領","硬X線ビーム砲","アルテミスの首飾り","新無憂宮","三月兎亭"]
+    initialFacilities: ["座"],
+    forbiddenFacilities: ["造船所", "軍港", "採掘場", "漁村", "漁港", "貿易港", "運河", "土塁", "石垣", "城塞", "鉄城門", "櫓", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "マツダスタジアム", "安佐動物公園"],
+    description: "商工業・文化・政治の中心となる都市。初期から座を備える。"
   },
   {
-    id: "religiousPlanet",
-    name: "宗教惑星",
-    agriculture: 1000,
-    commerce: 1000,
+    id: "emergingCity",
+    name: "新興都市",
+    agriculture: 900,
+    commerce: 900,
+    wallMax: 1000,
+    defenseMax: 10000,
     facilitySpace: 6,
-    forbiddenFacilities: ["大社", "寺町","造船所", "軍港","採掘場","漁村","漁港","運河","イゼルローン要塞","フェザーン自治領","硬X線ビーム砲","アルテミスの首飾り","新無憂宮","三月兎亭"]
+    initialFacilities: ["直轄地"],
+    forbiddenFacilities: ["造船所", "軍港", "採掘場", "漁村", "漁港", "貿易港", "運河", "土塁", "石垣", "城塞", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "発展途上の都市。初期固有施設を選択して発展させることができる。"
   },
   {
-    id: "fortressPlanet",
-    name: "要塞惑星",
-    agriculture: 1000,
-    commerce: 1000,
-    facilitySpace: 6,
-    forbiddenFacilities: ["造船所", "軍港","採掘場","漁村","漁港","運河","地球教本部","イゼルローン要塞","フェザーン自治領","アルテミスの首飾り","新無憂宮","三月兎亭"]
+    id: "ranchCity",
+    name: "放牧都市",
+    agriculture: 1200,
+    commerce: 800,
+    wallMax: 1000,
+    defenseMax: 10000,
+    facilitySpace: 5,
+    initialFacilities: ["牧場"],
+    forbiddenFacilities: ["造船所", "軍港", "採掘場", "漁村", "漁港", "貿易港", "運河", "土塁", "石垣", "城塞", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "馬の飼育が盛んな都市。初期から牧場を備える。"
   },
   {
-    id: "resourcePlanet",
-    name: "資源惑星",
+    id: "industrialCity",
+    name: "工業都市",
     agriculture: 800,
     commerce: 1200,
+    wallMax: 1000,
+    defenseMax: 10000,
+    facilitySpace: 5,
+    initialFacilities: ["職人町"],
+    forbiddenFacilities: ["造船所", "軍港", "採掘場", "漁村", "漁港", "貿易港", "運河", "土塁", "石垣", "城塞", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "手工業や工房が集まり、職人と生産活動で栄える加工・製造の拠点都市。"
+  },
+  {
+    id: "religiousCity",
+    name: "宗教都市",
+    agriculture: 1000,
+    commerce: 1000,
+    wallMax: 800,
+    defenseMax: 10000,
+    facilitySpace: 5,
+    initialFacilities: ["門前町"],
+    forbiddenFacilities: ["大社", "寺町", "造船所", "軍港", "採掘場", "漁村", "漁港", "貿易港", "運河", "土塁", "石垣", "城塞", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "参詣客や商人で賑わう、信仰と商業が結びついた都市。初期から門前町を備える。"
+  },
+  {
+    id: "fortressCity",
+    name: "要塞都市",
+    agriculture: 900,
+    commerce: 900,
+    wallMax: 1000,
+    defenseMax: 10000,
+    facilitySpace: 5,
+    initialFacilities: ["土塁"],
+    forbiddenFacilities: ["造船所", "軍港", "採掘場", "漁村", "漁港", "貿易港", "運河", "石垣", "城塞", "鉄城門", "櫓", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "戦略的要地に位置する防衛向きの都市。初期から土塁を備え、時代とともに強化される。"
+  },
+  {
+    id: "miningCity",
+    name: "鉱山都市",
+    agriculture: 800,
+    commerce: 1200,
+    wallMax: 1000,
+    defenseMax: 10000,
+    facilitySpace: 5,
+    forbiddenFacilities: ["造船所", "軍港", "漁村", "漁港", "貿易港", "運河", "土塁", "石垣", "城塞", "鉄城門", "櫓", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "鉱物資源の採掘で発展する都市。高収入を得られるが利用可能な土地は限られる。"
+  },
+  {
+    id: "coastalCity",
+    name: "沿岸都市",
+    agriculture: 1000,
+    commerce: 1200,
+    wallMax: 800,
+    defenseMax: 10000,
     facilitySpace: 6,
-    forbiddenFacilities: ["造船所", "軍港","漁村","漁港","運河","地球教本部","イゼルローン要塞","フェザーン自治領","硬X線ビーム砲","アルテミスの首飾り","新無憂宮","三月兎亭"]
+    forbiddenFacilities: ["南蛮町", "新田集落", "採掘場", "運河", "土塁", "石垣", "城塞", "鉄城門", "櫓", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "漁業や海運で栄える都市。外部交易と海上防衛の拠点となり、船による遠征が可能。"
   },
   {
-    id: "tradePlanet",
-    name: "商業惑星",
-    agriculture: 500,
-    commerce: 2000,
-    facilitySpace: 3,
-    forbiddenFacilities: ["南蛮町","造船所", "軍港","貿易港","新田集落","採掘場","漁村","漁港","運河","地球教本部","イゼルローン要塞","硬X線ビーム砲","アルテミスの首飾り","新無憂宮","三月兎亭"]
-  },
-  {
-    id: "giantFortress",
-    name: "巨大要塞",
-    agriculture: 600,
-    commerce: 600,
-    facilitySpace: 3,
-    forbiddenFacilities: ["造船所", "軍港","貿易港","農村","新田集落","採掘場","漁村","漁港","運河","総構え","地球教本部","フェザーン自治領","硬X線ビーム砲","アルテミスの首飾り","新無憂宮","三月兎亭"]
+    id: "riverCity",
+    name: "河川都市",
+    agriculture: 1200,
+    commerce: 1200,
+    wallMax: 1000,
+    defenseMax: 8000,
+    facilitySpace: 7,
+    forbiddenFacilities: ["造船所", "軍港", "農村", "新田集落", "採掘場", "貿易港", "土塁", "石垣", "城塞", "鉄城門", "櫓", "座", "怪しい入口", "ダンジョン", "馬防柵", "阿弥陀堂", "厳島神社", "直轄地", "市民球場", "樽募金", "マツダスタジアム", "安佐動物公園"],
+    description: "河川流通が発達した都市。農業・商業に優れるが防備にはやや難がある。"
   }
 ];
