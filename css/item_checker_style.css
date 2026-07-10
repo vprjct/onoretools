@@ -86,8 +86,14 @@
 }
 
 /* ── Search ── */
+.checker-search-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .checker-search-bar input {
-  width: 100%;
+  flex: 1 1 240px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -100,6 +106,22 @@
 }
 .checker-search-bar input:focus { border-color: var(--accent3); }
 .checker-search-bar input::placeholder { color: var(--text-dim); }
+
+.checker-search-bar select {
+  flex: 0 0 auto;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 10px 14px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.checker-search-bar select:focus { border-color: var(--accent3); }
 
 /* ── Item grid ── */
 .item-grid {
@@ -153,6 +175,13 @@
   font-size: 11px;
   color: var(--text-dim);
   line-height: 1.5;
+}
+
+.item-civ {
+  font-size: 10px;
+  color: var(--accent3);
+  margin-top: 4px;
+  font-weight: 600;
 }
 
 .item-price {

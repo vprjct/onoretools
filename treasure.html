@@ -52,6 +52,9 @@
   <!-- 検索 -->
   <div class="checker-search-bar">
     <input type="text" id="searchInput" placeholder="🔍 アイテム名・効果で検索..." oninput="renderItems()">
+    <select id="civFilter" onchange="renderItems()">
+      <option value="">🏯 すべての文明</option>
+    </select>
   </div>
 
   <!-- アイテムグリッド -->

@@ -7,14 +7,33 @@ let ownedSet = new Set(JSON.parse(localStorage.getItem(OWNED_KEY) || "[]"));
 
 // ── 初期化 ──
 document.addEventListener("DOMContentLoaded", () => {
+  populateCivFilter();
   renderItems();
   updateStats();
 });
+
+// ── 文明フィルターの選択肢を生成 ──
+function populateCivFilter() {
+  const select = document.getElementById("civFilter");
+  if (!select) return;
+
+  const civs = new Set();
+  ITEMS.forEach(item => (item.civilization || []).forEach(c => civs.add(c)));
+
+  [...civs].sort((a, b) => a.localeCompare(b, "ja")).forEach(civ => {
+    const opt = document.createElement("option");
+    opt.value = civ;
+    opt.textContent = civ;
+    select.appendChild(opt);
+  });
+}
 
 // ── アイテムグリッド描画 ──
 function renderItems() {
   const grid = document.getElementById("itemGrid");
   const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const civFilterEl = document.getElementById("civFilter");
+  const civFilter = civFilterEl ? civFilterEl.value : "";
   grid.innerHTML = "";
 
   ITEMS.forEach(item => {
@@ -23,13 +42,18 @@ function renderItems() {
       || item.name.toLowerCase().includes(query)
       || item.effect.toLowerCase().includes(query);
 
+    const itemCivs = item.civilization || [];
+    // 条件なし（civilization空配列）は常に表示。指定文明がある場合のみ絞り込み対象。
+    const matchCiv = !civFilter || itemCivs.length === 0 || itemCivs.includes(civFilter);
+
     const card = document.createElement("div");
-    card.className = "item-card" + (isOwned ? " owned" : "") + (!matchSearch ? " hidden" : "");
+    card.className = "item-card" + (isOwned ? " owned" : "") + (!matchSearch || !matchCiv ? " hidden" : "");
 
     card.innerHTML = `
       <div class="item-owned-badge">✓ 所持済み</div>
       <div class="item-name">${item.name}</div>
       ${item.effect ? `<div class="item-effect">${item.effect}</div>` : ""}
+      ${itemCivs.length ? `<div class="item-civ">🏯 ${itemCivs.join(" / ")}</div>` : ""}
       ${item.price ? `<div class="item-price">${Number(item.price).toLocaleString("ja-JP")} 金</div>` : ""}
     `;
 
