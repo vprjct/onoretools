@@ -50,11 +50,15 @@ function renderItems() {
     card.className = "item-card" + (isOwned ? " owned" : "") + (!matchSearch || !matchCiv ? " hidden" : "");
 
     card.innerHTML = `
-      <div class="item-owned-badge">✓ 所持済み</div>
+      <div class="item-badges">
+        <span class="item-type-badge ${item.type === "武器" ? "weapon" : "goods"}">${item.type === "武器" ? "⚔️ 武器" : "📦 品物"}</span>
+        ${item.undeliverable ? `<span class="item-undeliverable-badge">🚫 納品不可</span>` : ""}
+        <span class="item-owned-badge">✓ 所持済み</span>
+      </div>
       <div class="item-name">${item.name}</div>
       ${item.effect ? `<div class="item-effect">${item.effect}</div>` : ""}
       ${itemCivs.length ? `<div class="item-civ">🏯 ${itemCivs.join(" / ")}</div>` : ""}
-      ${item.price ? `<div class="item-price">${Number(item.price).toLocaleString("ja-JP")} 金</div>` : ""}
+      ${item.price ? `<div class="item-price">${Number(item.price).toLocaleString("ja-JP")} 金${item.points ? ` (${Number(item.points).toLocaleString("ja-JP")}pt)` : ""}</div>` : ""}
     `;
 
     // クリックで所持トグル
